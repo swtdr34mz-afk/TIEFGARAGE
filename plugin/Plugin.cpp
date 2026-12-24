@@ -23,6 +23,7 @@ namespace
 {
 struct Garage : Engine {
     double sr = 48000; Biquad lp[3], sideHp; Smooth sS, sD, sDr, sO, sMix; float tune = -1, mono = -1, env = 0, pk = 0, period = 0, amp = 0, inc = 0, lastX = 0, pull = 0, slew = 0, glide = 0; double phase = 0; int since = 0, good = 0; bool armed = false, flip = false; int quarter = 0;
+    double tail() const override { return 10; }         /* DECAY up to 800 ms, down to nothing */
     void prepare(double r, int) override { sr = r; for (auto *s : {&sS, &sD, &sDr, &sO, &sMix}) s->prepare(sr, 30); reset(); }
     void reset() override { for (auto &b : lp) b.reset(); sideHp.reset(); tune = mono = -1; env = pk = period = amp = inc = lastX = pull = slew = glide = 0; phase = 0; since = good = quarter = 0; armed = flip = false; for (auto *s : {&sS, &sD, &sDr, &sO, &sMix}) s->first = true; }
     void process(float *L, float *R, int n, const float *p, const Host &) override
